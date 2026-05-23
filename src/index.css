@@ -1,0 +1,28 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color: #111;
+  background: #55dede;
+  --finder-font: Geneva, "Lucida Grande", "Helvetica Neue", Arial, sans-serif;
+  --finder-narrow-font: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --note-font: "Comic Sans MS", "Comic Sans", "Marker Felt", cursive;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: var(--finder-font);
+}
+
+button,
+input,
+textarea {
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

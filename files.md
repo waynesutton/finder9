@@ -1,0 +1,46 @@
+# Files
+
+- `public/convex-symbol-color.svg`: Convex symbol used as the top-left Finder menu mark.
+- `public/favicon.svg`: Finder-style hard-drive favicon for Ask Finder.
+- `public/og-image.png`: 1200x630 social preview image generated from the supplied app screenshot.
+- `index.html`: App shell with favicon, SEO, geo, Open Graph, Twitter large-image, and JSON-LD metadata.
+- `eslint.config.js`: ESLint flat config for React, TypeScript, Vite, and Convex recommended backend rules.
+- `package.json`: App scripts, runtime dependencies, and dev dependencies including Convex ESLint plugin support.
+- `CONVEX_CLOUD_STATIC_HOSTING_GUIDE.md`: Step-by-step guide for connecting this app to Convex Cloud and deploying the frontend with Static Hosting.
+- `src/App.tsx`: React UI, stable local draft inputs for sticky/editor typing, built-in read-only `Stack` document, distinct Finder menu launchers, old browser link preview/launcher state/window, responsive desktop icon resize/clamping state, Finder search panel, centered Spotlight Ask Finder Agent chat with streamed threaded messages, reposition/expand/resize/close/clear panel controls, draggable desktop icon state, draggable/resizable Finder window state, Todo Folder open/close, sticky notes, text editors, Presence indicators, Trash handling, desktop and footer links, and Convex interactions.
+- `src/App.css`: Mac OS 9 Finder visual styling, Ask Finder shortcut tooltips, built-in `Stack` document icon/window styling, shared Finder-style scrollbars and resize corners, Mac OS X 10.3-style old browser link preview/launcher styling, Convex Finder menu mark styling, polished Spotlight Ask AI row, wider controllable Agent transcript panel styling with Finder-style close affordance, smoother Finder typography, polished search icon/panel, Finder-style desktop icon artwork, sticky-note desktop launcher styling, sticky notes, text editor windows, compact clock widget, draggable desktop icon layout, built-with footer icons, draggable/resizable window layout, and responsive desktop icons.
+- `src/index.css`: Global reset, font smoothing, and shared typography variables.
+- `convex/todos.ts`: Convex todo queries and mutations.
+- `convex/stickyNotes.ts`: Convex sticky note queries and mutations, including soft-delete and Empty Trash support.
+- `convex/textEditors.ts`: Convex text editor document queries and mutations, including soft-delete and Empty Trash support.
+- `convex/search.ts`: Convex full text search query across todos, sticky notes, and text editor documents.
+- `convex/askAi.ts`: Convex Agent-backed Ask Finder functions for saved prompt messages, read-only streamed assistant responses, current Finder context, and UI message listing.
+- `convex/presence.ts`: Convex Presence component API functions for editor rooms.
+- `convex/maintenance.ts`: Internal cleanup mutation used by scheduled wipes.
+- `convex/crons.ts`: Hourly Convex cron schedule that wipes demo data.
+- `convex/schema.ts`: Convex database schema and search indexes for todos, sticky notes, and text editors.
+- `convex/staticHosting.ts`: Static Hosting component upload/deployment functions.
+- `convex/http.ts`: Static Hosting HTTP routes.
+- `convex/convex.config.ts`: Convex component registration for Agent, Presence, and Static Hosting.
+- `prds/draggable-finder-windows.md`: PRD and verification log for draggable Finder windows.
+- `prds/resizable-finder-windows.md`: PRD and verification log for resizable Finder windows.
+- `prds/sticky-editors-presence-cron.md`: PRD and verification log for sticky notes, text editors, Presence, and cron cleanup.
+- `prds/desktop-docs-links.md`: PRD and verification log for desktop document dragging, docs links, and Todo Folder controls.
+- `prds/search-clock-widget.md`: PRD and verification log for Finder search and compact clock widget updates.
+- `prds/search-clock-ui-polish.md`: PRD and verification log for search icon and clock contrast polish.
+- `prds/font-readability-polish.md`: PRD and verification log for font smoothing and readability improvements.
+- `prds/menu-todo-shortcuts.md`: PRD and verification log for menu labels that open the Todo Folder.
+- `prds/spotlight-ask-ai.md`: PRD and verification log for the centered Ask AI placeholder and default closed Todo Folder.
+- `prds/menu-launcher-actions.md`: PRD and verification log for distinct menu actions and the `New Sticky` desktop launcher.
+- `prds/mobile-responsive-desktop.md`: PRD and verification log for mobile/tablet layout optimization, resize-aware icons, and the Convex menu mark.
+- `prds/old-browser-surfing.md`: PRD and verification log for the old browser icon/window and Ask Finder link launching.
+- `prds/ask-finder-chat-window.md`: PRD and verification log for the wider repositionable Ask Finder chat panel.
+- `prds/browser-link-launcher.md`: PRD and verification log for converting Old Browser into a reliable link preview and launcher.
+- `prds/convex-desktop-icon-order.md`: PRD and verification log for moving the `convex.dev` hard-drive icon to the first desktop position.
+- `prds/convex-eslint-plugin.md`: PRD and verification log for installing Convex's recommended ESLint plugin.
+- `prds/social-metadata-favicon.md`: PRD and verification log for social metadata, Open Graph image, and favicon updates.
+- `prds/mac-scrollbars-resize-corners.md`: PRD and verification log for shared Mac OS 9-style scrollbars and resize corners.
+- `prds/stack-readonly-doc.md`: PRD and verification log for the built-in read-only `Stack` document.
+- `prds/editor-typing-stability.md`: PRD and verification log for fixing sticky note and text editor typing stability.
+- `prds/ask-icon-tooltips.md`: PRD and verification log for Ask Finder shortcut icon tooltips.
+- `prds/ask-clear-chat-control.md`: PRD and verification log for the Ask Finder clear chat control.

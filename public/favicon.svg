@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ask Finder favicon">
+  <rect width="64" height="64" rx="12" fill="#6ed4d0"/>
+  <path fill="#d7d7d7" stroke="#5b5b5b" stroke-width="2" d="M14 18h36l4 7v23H10V25z"/>
+  <path fill="#f2f2f2" d="M16 20h32l3 5H13z"/>
+  <path fill="#9b9b9b" d="M14 47h36l-4 5H18z"/>
+  <path fill="#ff4f42" d="M18 35h5v5h-5z"/>
+  <path fill="#39bd66" d="M28 35h20v5H28z"/>
+  <path fill="#ffffff" opacity=".8" d="M18 23h28v3H18z"/>
+  <path fill="#2b2b2b" d="M19 31h29v2H19z"/>
+</svg>

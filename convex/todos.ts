@@ -12,6 +12,8 @@ const todoReturn = v.object({
   updatedAt: v.optional(v.number()),
 });
 
+const MAX_TODO_TEXT_LENGTH = 180;
+
 export const list = query({
   args: {},
   returns: v.array(todoReturn),
@@ -45,6 +47,9 @@ export const create = mutation({
     const text = args.text.trim();
     if (text.length === 0) {
       throw new Error("Todo text is required");
+    }
+    if (text.length > MAX_TODO_TEXT_LENGTH) {
+      throw new Error(`Todo text must be ${MAX_TODO_TEXT_LENGTH} characters or fewer`);
     }
 
     return await ctx.db.insert("todos", {

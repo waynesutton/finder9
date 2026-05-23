@@ -1,6 +1,9 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
+const MAX_EDITOR_TITLE_LENGTH = 80;
+const MAX_EDITOR_CONTENT_LENGTH = 8000;
+
 const editorReturn = v.object({
   _id: v.id("textEditors"),
   _creationTime: v.number(),
@@ -58,8 +61,15 @@ export const update = mutation({
   },
   returns: v.id("textEditors"),
   handler: async (ctx, args) => {
+    const title =
+      args.title !== undefined ? args.title.trim().slice(0, MAX_EDITOR_TITLE_LENGTH) : undefined;
+
+    if (args.content !== undefined && args.content.length > MAX_EDITOR_CONTENT_LENGTH) {
+      throw new Error(`Text documents must be ${MAX_EDITOR_CONTENT_LENGTH} characters or fewer`);
+    }
+
     await ctx.db.patch(args.id, {
-      ...(args.title !== undefined ? { title: args.title.trim() || "Untitled" } : {}),
+      ...(title !== undefined ? { title: title || "Untitled" } : {}),
       ...(args.content !== undefined ? { content: args.content } : {}),
       updatedAt: Date.now(),
     });

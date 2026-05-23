@@ -20,6 +20,13 @@ type DesktopIconPositions = Record<DesktopIconKey, WindowPosition>
 type ViewportSize = { width: number; height: number }
 
 const ASK_PANEL_MIN_SIZE: WindowSize = { width: 320, height: 220 }
+const ASK_FINDER_PROMPT_MAX_LENGTH = 1000
+const SEARCH_QUERY_MAX_LENGTH = 80
+const TODO_TEXT_MAX_LENGTH = 180
+const STICKY_TEXT_MAX_LENGTH = 2000
+const EDITOR_TITLE_MAX_LENGTH = 80
+const EDITOR_CONTENT_MAX_LENGTH = 8000
+const ASK_FINDER_CLIENT_KEY_STORAGE = 'finder9.askFinderClientKey'
 
 const getInitialAskPanelSize = (): WindowSize => {
   const width = typeof window === 'undefined' ? 1280 : window.innerWidth
@@ -182,6 +189,37 @@ const askFinderLinks = [
   { label: 'Codex', url: 'https://openai.com/codex/' },
 ]
 
+const getAskFinderClientKey = () => {
+  if (typeof window === 'undefined') {
+    return 'server-render'
+  }
+
+  try {
+    const existing = window.localStorage.getItem(ASK_FINDER_CLIENT_KEY_STORAGE)
+    if (existing && /^[a-zA-Z0-9:_-]{8,160}$/.test(existing)) {
+      return existing
+    }
+
+    const next =
+      typeof window.crypto?.randomUUID === 'function'
+        ? `visitor:${window.crypto.randomUUID()}`
+        : `visitor:${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
+
+    window.localStorage.setItem(ASK_FINDER_CLIENT_KEY_STORAGE, next)
+    return next
+  } catch {
+    return `visitor:${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
+  }
+}
+
+const getClientErrorMessage = (error: unknown, fallback: string) => {
+  if (!(error instanceof Error)) {
+    return fallback
+  }
+
+  return error.message.replace(/^Uncaught Error:\s*/, '')
+}
+
 const extractBrowserLinks = (text: string) => {
   const urls = new Set(
     text
@@ -305,10 +343,12 @@ function EditorPresence({ editorId, userName }: { editorId: string; userName: st
 
 function DraftInput({
   ariaLabel,
+  maxLength,
   value,
   onSave,
 }: {
   ariaLabel: string
+  maxLength?: number
   value: string
   onSave: (value: string) => void
 }) {
@@ -334,6 +374,7 @@ function DraftInput({
     <input
       value={draft}
       onChange={(event) => setDraft(event.currentTarget.value)}
+      maxLength={maxLength}
       onFocus={() => {
         focused.current = true
       }}
@@ -355,12 +396,14 @@ function DraftInput({
 function DraftTextarea({
   ariaLabel,
   className,
+  maxLength,
   placeholder,
   value,
   onSave,
 }: {
   ariaLabel: string
   className?: string
+  maxLength?: number
   placeholder?: string
   value: string
   onSave: (value: string) => void
@@ -388,6 +431,7 @@ function DraftTextarea({
       className={className}
       value={draft}
       onChange={(event) => setDraft(event.currentTarget.value)}
+      maxLength={maxLength}
       onFocus={() => {
         focused.current = true
       }}
@@ -442,6 +486,7 @@ function App() {
   })
   const [floatingStack, setFloatingStack] = useState<Record<string, number>>({})
   const [userName] = useState(() => `Visitor ${Math.floor(Math.random() * 900 + 100)}`)
+  const [askFinderClientKey] = useState(getAskFinderClientKey)
   const floatingDragMoved = useRef(false)
   const desktopIconDragMoved = useRef(false)
   const viewportSize = useRef<ViewportSize>({
@@ -630,15 +675,12 @@ function App() {
       const response = await sendAskFinderMessage({
         threadId: askFinderThreadId ?? undefined,
         prompt,
+        clientKey: askFinderClientKey,
       })
       setAskFinderThreadId(response.threadId)
       setSpotlightText('')
     } catch (error) {
-      setSpotlightError(
-        error instanceof Error
-          ? error.message
-          : 'Ask Finder could not reach the Convex Agent.',
-      )
+      setSpotlightError(getClientErrorMessage(error, 'Ask Finder could not reach the Convex Agent.'))
     } finally {
       setSpotlightLoading(false)
     }
@@ -1103,6 +1145,7 @@ function App() {
               id="desktop-search"
               value={searchText}
               onChange={(event) => setSearchText(event.currentTarget.value)}
+              maxLength={SEARCH_QUERY_MAX_LENGTH}
               placeholder="Search todos, notes, docs"
               autoFocus
             />
@@ -1142,6 +1185,7 @@ function App() {
                   setSpotlightText(event.currentTarget.value)
                   setSpotlightError('')
                 }}
+                maxLength={ASK_FINDER_PROMPT_MAX_LENGTH}
                 placeholder="Ask this Finder"
               />
             </div>
@@ -1468,6 +1512,7 @@ function App() {
                 id="todo-text"
                 value={text}
                 onChange={(event) => setText(event.target.value)}
+                maxLength={TODO_TEXT_MAX_LENGTH}
                 placeholder="Type a task"
               />
               <button type="submit">Add</button>
@@ -1819,6 +1864,7 @@ function App() {
             </div>
             <DraftTextarea
               value={note.text}
+              maxLength={STICKY_TEXT_MAX_LENGTH}
               onSave={(nextText) => void updateStickyNote({ id: note._id, text: nextText })}
               ariaLabel="Sticky note text"
               placeholder="Write a note..."
@@ -1892,6 +1938,7 @@ function App() {
               <div className="title-stripes" aria-hidden="true" />
               <DraftInput
                 value={editor.title}
+                maxLength={EDITOR_TITLE_MAX_LENGTH}
                 ariaLabel="Text editor title"
                 onSave={(nextTitle) => void updateTextEditor({ id: editor._id, title: nextTitle })}
               />
@@ -1912,6 +1959,7 @@ function App() {
             </div>
             <DraftTextarea
               value={editor.content}
+              maxLength={EDITOR_CONTENT_MAX_LENGTH}
               ariaLabel={`${editor.title} contents`}
               onSave={(nextContent) =>
                 void updateTextEditor({ id: editor._id, content: nextContent })

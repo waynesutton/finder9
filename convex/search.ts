@@ -13,11 +13,13 @@ const preview = (text: string) => {
   return normalized.length > 96 ? `${normalized.slice(0, 93)}...` : normalized;
 };
 
+const MAX_SEARCH_LENGTH = 80;
+
 export const find = query({
   args: { query: v.string() },
   returns: v.array(result),
   handler: async (ctx, args) => {
-    const search = args.query.trim();
+    const search = args.query.trim().slice(0, MAX_SEARCH_LENGTH);
     if (search.length === 0) {
       return [];
     }

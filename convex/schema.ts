@@ -48,4 +48,10 @@ export default defineSchema({
       searchField: "content",
       filterFields: ["trashed"],
     }),
+  askRateLimits: defineTable({
+    key: v.string(),
+    windowStart: v.number(),
+    count: v.number(),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
 });

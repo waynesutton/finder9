@@ -6,6 +6,8 @@ No active tasks.
 
 ## completed
 
+- 2026-05-23 19:52 UTC: Added Ask Finder abuse protection with a 3-per-minute anonymous visitor rate limit, prompt and public input caps, and AI provider quota warnings. Verified with `npm run lint`, `npm run build`, and `npx convex dev --once`. See `prds/ask-finder-rate-limit-security.md`.
+- 2026-05-23 19:50 UTC: Replaced the starter README with Finder9 app, stack, Convex architecture, setup, scripts, and key file documentation. Verified with `npm run lint` and `npm run build`. See `prds/readme-app-docs.md`.
 - 2026-05-23 19:42 UTC: Changed Ask Finder `Clear Chat` to match the same Mac OS 9 Finder pill button styling as `Expand`. Verified with `npm run lint` and `npm run build`. See `prds/ask-clear-chat-control.md`.
 - 2026-05-23 19:36 UTC: Added a Mac OS 9 Finder-style `Clear Chat` control next to Ask Finder `Expand` that resets the local thread. Verified with `npm run lint` and `npm run build`. See `prds/ask-clear-chat-control.md`.
 - 2026-05-23 19:34 UTC: Added Mac OS 9 Finder-style hover/focus tooltips to the Ask Finder shortcut icons. Verified with `npm run lint` and `npm run build`. See `prds/ask-icon-tooltips.md`.

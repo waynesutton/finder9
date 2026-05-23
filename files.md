@@ -4,21 +4,22 @@
 - `public/favicon.svg`: Finder-style hard-drive favicon for Ask Finder.
 - `public/og-image.png`: 1200x630 social preview image generated from the supplied app screenshot.
 - `index.html`: App shell with favicon, SEO, geo, Open Graph, Twitter large-image, and JSON-LD metadata.
+- `README.md`: Project overview, Finder9 feature list, stack notes, Convex architecture summary, setup commands, deploy scripts, and key file map.
 - `eslint.config.js`: ESLint flat config for React, TypeScript, Vite, and Convex recommended backend rules.
 - `package.json`: App scripts, runtime dependencies, and dev dependencies including Convex ESLint plugin support.
 - `CONVEX_CLOUD_STATIC_HOSTING_GUIDE.md`: Step-by-step guide for connecting this app to Convex Cloud and deploying the frontend with Static Hosting.
-- `src/App.tsx`: React UI, stable local draft inputs for sticky/editor typing, built-in read-only `Stack` document, distinct Finder menu launchers, old browser link preview/launcher state/window, responsive desktop icon resize/clamping state, Finder search panel, centered Spotlight Ask Finder Agent chat with streamed threaded messages, reposition/expand/resize/close/clear panel controls, draggable desktop icon state, draggable/resizable Finder window state, Todo Folder open/close, sticky notes, text editors, Presence indicators, Trash handling, desktop and footer links, and Convex interactions.
+- `src/App.tsx`: React UI, anonymous Ask Finder visitor key, client-side input caps, stable local draft inputs for sticky/editor typing, built-in read-only `Stack` document, distinct Finder menu launchers, old browser link preview/launcher state/window, responsive desktop icon resize/clamping state, Finder search panel, centered Spotlight Ask Finder Agent chat with streamed threaded messages, reposition/expand/resize/close/clear panel controls, draggable desktop icon state, draggable/resizable Finder window state, Todo Folder open/close, sticky notes, text editors, Presence indicators, Trash handling, desktop and footer links, and Convex interactions.
 - `src/App.css`: Mac OS 9 Finder visual styling, Ask Finder shortcut tooltips, built-in `Stack` document icon/window styling, shared Finder-style scrollbars and resize corners, Mac OS X 10.3-style old browser link preview/launcher styling, Convex Finder menu mark styling, polished Spotlight Ask AI row, wider controllable Agent transcript panel styling with Finder-style close affordance, smoother Finder typography, polished search icon/panel, Finder-style desktop icon artwork, sticky-note desktop launcher styling, sticky notes, text editor windows, compact clock widget, draggable desktop icon layout, built-with footer icons, draggable/resizable window layout, and responsive desktop icons.
 - `src/index.css`: Global reset, font smoothing, and shared typography variables.
-- `convex/todos.ts`: Convex todo queries and mutations.
-- `convex/stickyNotes.ts`: Convex sticky note queries and mutations, including soft-delete and Empty Trash support.
-- `convex/textEditors.ts`: Convex text editor document queries and mutations, including soft-delete and Empty Trash support.
-- `convex/search.ts`: Convex full text search query across todos, sticky notes, and text editor documents.
-- `convex/askAi.ts`: Convex Agent-backed Ask Finder functions for saved prompt messages, read-only streamed assistant responses, current Finder context, and UI message listing.
+- `convex/todos.ts`: Convex todo queries and mutations with public demo text limits.
+- `convex/stickyNotes.ts`: Convex sticky note queries and mutations, including public demo text limits, soft-delete, and Empty Trash support.
+- `convex/textEditors.ts`: Convex text editor document queries and mutations, including public demo title/content limits, soft-delete, and Empty Trash support.
+- `convex/search.ts`: Convex full text search query across todos, sticky notes, and text editor documents with a bounded search term length.
+- `convex/askAi.ts`: Convex Agent-backed Ask Finder functions for saved prompt messages, anonymous visitor rate limiting, prompt caps, provider quota warnings, read-only streamed assistant responses, current Finder context, and UI message listing.
 - `convex/presence.ts`: Convex Presence component API functions for editor rooms.
 - `convex/maintenance.ts`: Internal cleanup mutation used by scheduled wipes.
 - `convex/crons.ts`: Hourly Convex cron schedule that wipes demo data.
-- `convex/schema.ts`: Convex database schema and search indexes for todos, sticky notes, and text editors.
+- `convex/schema.ts`: Convex database schema and search indexes for todos, sticky notes, text editors, and Ask Finder rate-limit counters.
 - `convex/staticHosting.ts`: Static Hosting component upload/deployment functions.
 - `convex/http.ts`: Static Hosting HTTP routes.
 - `convex/convex.config.ts`: Convex component registration for Agent, Presence, and Static Hosting.
@@ -44,3 +45,5 @@
 - `prds/editor-typing-stability.md`: PRD and verification log for fixing sticky note and text editor typing stability.
 - `prds/ask-icon-tooltips.md`: PRD and verification log for Ask Finder shortcut icon tooltips.
 - `prds/ask-clear-chat-control.md`: PRD and verification log for the Ask Finder clear chat control.
+- `prds/readme-app-docs.md`: PRD and verification log for replacing the starter README with Finder9 app documentation.
+- `prds/ask-finder-rate-limit-security.md`: PRD and verification log for Ask Finder rate limiting and public-input security hardening.

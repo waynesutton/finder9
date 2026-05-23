@@ -22,9 +22,32 @@ const sendReturn = v.object({
   threadId: v.string(),
 });
 
+const ASK_RATE_LIMIT_MAX = 3;
+const ASK_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const ASK_PROMPT_MAX_LENGTH = 1000;
+const ASK_CLIENT_KEY_MAX_LENGTH = 160;
+const ASK_THREAD_ID_MAX_LENGTH = 256;
+
 const compactText = (value: string, length = 180) => {
   const text = value.trim().replace(/\s+/g, " ");
   return text.length > length ? `${text.slice(0, length - 3)}...` : text;
+};
+
+const getProviderWarning = (error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  const lower = message.toLowerCase();
+
+  if (
+    lower.includes("rate limit") ||
+    lower.includes("429") ||
+    lower.includes("quota") ||
+    lower.includes("insufficient_quota") ||
+    lower.includes("billing")
+  ) {
+    return "Ask Finder hit the AI provider rate limit or API key quota. Wait a bit, then try again. If this keeps happening, check the OPENAI_API_KEY billing and usage limits in Convex.";
+  }
+
+  return "Ask Finder could not reach the AI provider. Wait a moment, then try again.";
 };
 
 const modelId = process.env.OPENAI_MODEL ?? "gpt-5-mini";
@@ -91,12 +114,60 @@ export const sendMessage = mutation({
   args: {
     threadId: v.optional(v.string()),
     prompt: v.string(),
+    clientKey: v.string(),
   },
   returns: sendReturn,
   handler: async (ctx, args) => {
     const prompt = args.prompt.trim();
     if (!prompt) {
       throw new Error("Ask Finder needs a prompt.");
+    }
+    if (prompt.length > ASK_PROMPT_MAX_LENGTH) {
+      throw new Error(`Ask Finder prompts must be ${ASK_PROMPT_MAX_LENGTH} characters or fewer.`);
+    }
+    if (args.threadId !== undefined && args.threadId.length > ASK_THREAD_ID_MAX_LENGTH) {
+      throw new Error("Ask Finder thread id is too long.");
+    }
+
+    const clientKey = args.clientKey.trim();
+    if (
+      clientKey.length < 8 ||
+      clientKey.length > ASK_CLIENT_KEY_MAX_LENGTH ||
+      !/^[a-zA-Z0-9:_-]+$/.test(clientKey)
+    ) {
+      throw new Error("Ask Finder needs a valid visitor key.");
+    }
+
+    const now = Date.now();
+    const existingLimit = await ctx.db
+      .query("askRateLimits")
+      .withIndex("by_key", (q) => q.eq("key", clientKey))
+      .first();
+
+    if (!existingLimit) {
+      await ctx.db.insert("askRateLimits", {
+        key: clientKey,
+        windowStart: now,
+        count: 1,
+        updatedAt: now,
+      });
+    } else if (now - existingLimit.windowStart >= ASK_RATE_LIMIT_WINDOW_MS) {
+      await ctx.db.patch(existingLimit._id, {
+        windowStart: now,
+        count: 1,
+        updatedAt: now,
+      });
+    } else if (existingLimit.count >= ASK_RATE_LIMIT_MAX) {
+      const waitSeconds = Math.max(
+        1,
+        Math.ceil((existingLimit.windowStart + ASK_RATE_LIMIT_WINDOW_MS - now) / 1000),
+      );
+      throw new Error(`Ask Finder is limited to 3 requests per minute. Try again in ${waitSeconds}s.`);
+    } else {
+      await ctx.db.patch(existingLimit._id, {
+        count: existingLimit.count + 1,
+        updatedAt: now,
+      });
     }
 
     const threadId =
@@ -144,20 +215,32 @@ export const generateResponseAsync = internalAction({
 
     const finderContext = await ctx.runQuery(internal.askAi.getFinderContext, {});
 
-    await askFinderAgent.streamText(
-      ctx,
-      { threadId: args.threadId },
-      {
-        promptMessageId: args.promptMessageId,
-        system: systemWithContext(finderContext),
-      },
-      {
-        saveStreamDeltas: {
-          chunking: "word",
-          throttleMs: 120,
+    try {
+      await askFinderAgent.streamText(
+        ctx,
+        { threadId: args.threadId },
+        {
+          promptMessageId: args.promptMessageId,
+          system: systemWithContext(finderContext),
         },
-      },
-    );
+        {
+          saveStreamDeltas: {
+            chunking: "word",
+            throttleMs: 120,
+          },
+        },
+      );
+    } catch (error) {
+      await askFinderAgent.saveMessage(ctx, {
+        threadId: args.threadId,
+        promptMessageId: args.promptMessageId,
+        message: {
+          role: "assistant",
+          content: getProviderWarning(error),
+        },
+        skipEmbeddings: true,
+      });
+    }
 
     return null;
   },

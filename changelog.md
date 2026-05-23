@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Ask Finder abuse protection with a server-side anonymous visitor rate limit of 3 prompts per minute, prompt length limits, and clear provider quota/rate-limit warnings.
+- Public demo input caps for todos, sticky notes, text documents, and Finder search.
+- Finder9 README covering what the app does, the React/Vite/TypeScript/Convex stack, Convex Agent/Presence/Search/Static Hosting usage, hourly cron reset, setup, scripts, and key files.
 - Mac OS 9 Finder-style `Clear Chat` control for resetting the visible Ask Finder thread.
 - Mac OS 9 Finder-style tooltips for the Ask Finder shortcut icons.
 - Built-in read-only `Stack` document with a draggable desktop icon, movable/resizable editor window, GitHub repo link, and app stack explanation.

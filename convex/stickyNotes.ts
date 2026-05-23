@@ -2,6 +2,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 
 const color = v.union(v.literal("yellow"), v.literal("blue"), v.literal("green"));
+const MAX_STICKY_TEXT_LENGTH = 2000;
 
 const stickyReturn = v.object({
   _id: v.id("stickyNotes"),
@@ -59,6 +60,10 @@ export const update = mutation({
   },
   returns: v.id("stickyNotes"),
   handler: async (ctx, args) => {
+    if (args.text !== undefined && args.text.length > MAX_STICKY_TEXT_LENGTH) {
+      throw new Error(`Sticky notes must be ${MAX_STICKY_TEXT_LENGTH} characters or fewer`);
+    }
+
     await ctx.db.patch(args.id, {
       ...(args.text !== undefined ? { text: args.text } : {}),
       ...(args.color !== undefined ? { color: args.color } : {}),
